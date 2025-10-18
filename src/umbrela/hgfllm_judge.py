@@ -112,7 +112,7 @@ class HGFLLMJudge(LLMJudge):
         outputs = []
         for batch in tqdm(test_dataloader):
             for key in batch.keys():
-                batch[key] = batch[key].to(self._device)
+                batch[key] = batch[key].to(next(model.parameters()).device)
 
             batch_size, seq_length = batch["input_ids"].shape
 
