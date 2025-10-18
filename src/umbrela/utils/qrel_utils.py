@@ -337,7 +337,7 @@ def prepare_query_passage(qid_docid_list, passage_retriever_type=None, query_map
             passage_retriever_type=passage_retriever_type,
             **passage_retriever_kwargs
         )
-        query_text = query_mappings[query_key]["title"]
+        query_text = query_mappings[str(query_key)]["title"]
         query_passage.append((query_text, passage))
     
     return query_passage
@@ -470,8 +470,13 @@ def prepare_query_passage(qid_docid_list, corpus_identifier, query_mappings=None
         else:
             query_key = qid
             
-        passage = get_passage_wrapper(corpus_identifier, doc_id, custom_passage_retriever)
-        query_text = query_mappings[query_key]["title"]
+        passage = get_passage_wrapper(
+            corpus_identifier=corpus_identifier,
+            doc_id=doc_id,
+            passage_retriever_type="custom_function" if custom_passage_retriever else None,
+            custom_passage_retriever=custom_passage_retriever
+        )
+        query_text = query_mappings[str(query_key)]["title"]
         query_passage.append((query_text, passage))
     
     return query_passage

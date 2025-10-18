@@ -181,17 +181,24 @@ class LLMJudge(ABC):
             
             qrel_data = qrel_utils.get_qrels(qrel_source)
             unmatch_dict = {}
-            
+
+            #custom passage retriever function
+            def custom_retriever(doc_id):
+                return qrel_utils.get_passage_wrapper(
+                    corpus_identifier=self.passage_retriever_type,
+                    doc_id=doc_id,
+                    passage_retriever_type=self.passage_retriever_type,
+                    **self.passage_retriever_kwargs
+                )
+
             # Prepare query-passage pairs using enhanced method
             holes_qp = qrel_utils.prepare_query_passage(
-                holes_tup, 
-                passage_retriever_type=self.passage_retriever_type,
+                holes_tup,
+                self.passage_retriever_type,
                 qrel=self.qrel,
                 query_mapping_file=self.query_mapping_file,
                 custom_query_mappings=self.custom_query_mappings,
-                query_mapping_format=self.query_mapping_format,
-                corpus_identifier=self.corpus,  # For backward compatibility
-                **self.passage_retriever_kwargs
+                custom_passage_retriever=custom_retriever
             )
             
             if num_samples > 1:
